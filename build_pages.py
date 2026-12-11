@@ -599,6 +599,40 @@ for reg_key, reg_val in REGION_DATA.items():
                 reviews_html=generate_reviews_html(full_dong, dong_seed)
             ))
 
+# 루트 메인 인덱스 페이지(index.html) 생성
+root_seed = get_deterministic_seed(BRAND_NAME)
+root_kw = KEYWORDS[root_seed % len(KEYWORDS)]
+root_ctx = LOCAL_CONTEXT_POOL[root_seed % len(LOCAL_CONTEXT_POOL)]
+root_tags = "".join([
+    f'<a class="tag" href="/region/{r_key}/">{r_val["name"]}</a>'
+    for r_key, r_val in REGION_DATA.items()
+])
+root_title = f"{BRAND_NAME} ⌖ 지역별 {root_kw} 안내 플랫폼"
+root_desc = f"서울·경기·인천 지역 {root_kw} 및 테라피 코스와 기준 요금 정보를 안내하는 {BRAND_NAME}입니다."
+root_h1 = f"{BRAND_NAME} 지역별 안내 플랫폼"
+
+root_html = HTML_TEMPLATE.format(
+    brand=BRAND_NAME,
+    map_query=urllib.parse.quote("서울특별시"),
+    page_title=root_title,
+    page_title_h1=root_h1,
+    meta_description=root_desc,
+    canonical_url=f"{BASE_URL}/",
+    keyword=root_kw,
+    zone_label=root_ctx["zone"],
+    zone_lead=root_ctx["lead"],
+    zone_care_focus=root_ctx["care_focus"],
+    json_ld=build_json_ld(BRAND_NAME, root_h1, root_desc, f"{BASE_URL}/", "서울·경기·인천", [("홈", f"{BASE_URL}/")]),
+    location_title="서울·경기·인천",
+    breadcrumbs="홈",
+    tag_section=f'<div class="tags">{root_tags}</div>',
+    shop_cards_html=generate_shop_cards("서울·경기·인천", root_kw, root_seed),
+    reviews_html=generate_reviews_html("서울·경기·인천", root_seed)
+)
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(root_html)
+
 sitemap_xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for u in urls:
     depth = u.replace(BASE_URL, "").strip("/").count("/")
@@ -612,4 +646,4 @@ with open("sitemap.xml", "w", encoding="utf-8") as f:
 with open("robots.txt", "w", encoding="utf-8") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n")
 
-print(f"건마천사({BASE_URL}) 총 {len(urls)}개 페이지 및 sitemap.xml, robots.txt 생성 완료!")
+print(f"건마천사({BASE_URL}) 메인 index.html 포함 총 {len(urls)}개 페이지 및 sitemap.xml, robots.txt 생성 완료!")
