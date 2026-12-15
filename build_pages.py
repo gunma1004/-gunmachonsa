@@ -6,13 +6,7 @@ import urllib.parse
 BASE_URL = "https://gunmachonsa.shop"
 BRAND_NAME = "건마천사"
 
-KEYWORDS = [
-    "마사지",
-    "아로마 마사지",
-    "스웨디시 마사지",
-    "건식 테라피",
-    "힐링 케어"
-]
+KEYWORDS = ["마사지"]
 
 LOCAL_CONTEXT_POOL = [
     {
@@ -167,8 +161,8 @@ HTML_TEMPLATE = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="Yeti" content="index,follow,max-image-preview:large">
+  <meta name="robots" content="{robots_content}">
+  <meta name="Yeti" content="{robots_content}">
   <title>{page_title}</title>
   <meta name="description" content="{meta_description}">
   <link rel="canonical" href="{canonical_url}">
@@ -214,6 +208,7 @@ HTML_TEMPLATE = """<!doctype html>
     .star-summary-bar {{ display: inline-flex; align-items: center; gap: 8px; background: var(--card-inner); border: 1px solid var(--card-border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; margin-top: 10px; flex-wrap: wrap; }}
     .star-summary-bar .stars {{ color: var(--star-color); font-weight: bold; }}
     
+    .search-box {{ display:flex; gap:8px; margin:16px 0 4px; }} .search-box input {{ flex:1; background:var(--card-inner); border:1px solid var(--card-border); color:#fff; padding:11px 14px; border-radius:8px; font-size:0.95rem; }} .search-box button {{ background:var(--accent-blue); color:#0b111a; border:0; padding:11px 18px; border-radius:8px; font-weight:800; cursor:pointer; }}
     .tags {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }}
     .tag {{ background: var(--card-inner); border: 1px solid var(--card-border); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; transition: 0.2s; }}
     .tag:hover {{ border-color: var(--accent-blue); color: #0b111a; background: var(--accent-blue); font-weight: 700; }}
@@ -261,7 +256,13 @@ HTML_TEMPLATE = """<!doctype html>
     footer {{ border-top: 1px solid var(--card-border); padding: 30px 0; text-align: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 40px; }}
     .biz-info {{ margin-top: 10px; line-height: 1.75; color: var(--text-muted); font-size: 0.82rem; }}
     .biz-info span {{ display: inline-block; margin: 0 8px; }}
+    .mobile-call-bar {{ display:none; }}
     @media (max-width: 768px) {{
+      .mobile-call-bar {{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:200; background:#0b111a; border-top:1px solid var(--card-border); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); gap:10px; }}
+      .mobile-call-bar a {{ flex:1; text-align:center; padding:12px; border-radius:8px; font-weight:800; }}
+      .mobile-call-bar .call {{ background:var(--accent-blue); color:#0b111a; }}
+      .mobile-call-bar .list {{ background:var(--card-inner); color:#fff; border:1px solid var(--card-border); }}
+      body {{ padding-bottom:76px; }}
       .calc-grid {{ grid-template-columns: 1fr; }}
       .shop-card-item {{ flex-direction: column; align-items: flex-start; }}
       .shop-card-item img {{ width: 100%; height: 160px; }}
@@ -290,7 +291,7 @@ HTML_TEMPLATE = """<!doctype html>
           <p class="page-description">{location_title} 지역 {keyword} 정보를 안내하는 마사지 플랫폼 건마천사입니다. 코스별 기준 요금과 지역 특징을 확인하세요.</p>
         </div>
         <div class="star-summary-bar">
-          <span class="stars">★★★★★ 4.9</span>
+          <span class="stars">지역 안내</span>
           <span>|</span>
           <span>생활권 유형: <strong>{zone_label}</strong></span>
           <span>|</span>
@@ -328,7 +329,7 @@ HTML_TEMPLATE = """<!doctype html>
         <h2>{location_title} 지역 특성 및 {keyword} 안내</h2>
         <div class="type-box">
           <h3>📍 {location_title} 권역 안내 — {zone_label}</h3>
-          <p>{location_title}은 {zone_lead} 건마천사에서는 해당 권역 이용자들이 자주 찾는 코스와 시간대 정보를 정리해 제공합니다.</p>
+          <p>{zone_lead} 건마천사에서는 해당 권역 이용자들이 자주 찾는 코스와 시간대 정보를 정리해 제공합니다.</p>
         </div>
         <div class="type-box">
           <h3>📍 {location_title} 코스 선택 포인트</h3>
@@ -337,8 +338,9 @@ HTML_TEMPLATE = """<!doctype html>
       </section>
 
       <!-- 제휴업체 목록 -->
-      <section class="panel">
+      <section class="panel" id="shops">
         <h2>{location_title} {keyword} 제휴 안내 목록 (6곳)</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:12px;">아래 업체는 지역 공통 제휴 안내입니다. 실제 위치와 예약 가능 시간은 상담 시 확인해 주세요.</p>
         <div class="shop-list">
           {shop_cards_html}
         </div>
@@ -346,21 +348,14 @@ HTML_TEMPLATE = """<!doctype html>
 
       <!-- 지역 맞춤형 이용 후기 -->
       <section class="panel">
-        <h2>{location_title} 이용 후기 요약</h2>
+        <h2>{location_title} 이용 전 확인 사항</h2>
         {reviews_html}
       </section>
 
       <!-- 인터랙티브 FAQ -->
       <section class="panel">
         <h2>{location_title} 자주 묻는 질문</h2>
-        <details class="faq-item" open>
-          <summary>{location_title} 지역 코스와 요금은 어떻게 비교하나요?</summary>
-          <p>상단 요금 계산기에서 코스 종류와 시간을 선택하면 기준 금액을 확인할 수 있으며, {location_title} 제휴 안내 목록에서 세부 내용을 살펴볼 수 있습니다.</p>
-        </details>
-        <details class="faq-item">
-          <summary>다른 구나 동 페이지로도 쉽게 이동할 수 있나요?</summary>
-          <p>상단 내비게이션의 서울·경기·인천 메뉴나 지역 태그를 통해 인접 구·동 안내 페이지로 바로 이동할 수 있습니다.</p>
-        </details>
+        {faq_html}
       </section>
 
       <!-- 지도 -->
@@ -378,14 +373,16 @@ HTML_TEMPLATE = """<!doctype html>
         <span>상호명: (주)에이치아이행복지킴이</span>
         <span>대표자: 최이정</span>
         <span>사업장주소: 서울 영등포구 당산로41길 11 (당산동4가, 당산 SK V1 center) 414-1</span><br>
-        <span>연락처: 0215999746</span>
+        <span>연락처: 02-1599-9746</span>
         <span>사업자등록번호: 803-81-00107</span>
         <span>통신판매업신고번호: 2021-서울영등포-0841</span><br>
-        <span>대표자 이메일: happyloanstar@gmail.com</span>
+        <span>대표자 이메일: happyloanstar@gmail.com</span><br>
+        <span><a href="/privacy/">개인정보처리방침</a></span><span><a href="/terms/">이용약관</a></span>
       </div>
     </div>
   </footer>
 
+  <div class="mobile-call-bar"><a class="list" href="#shops">업체 목록</a><a class="call" href="tel:0507-1280-3296">전화 상담</a></div>
   <script>
     function calcPrice() {{
       const base = parseInt(document.getElementById('courseType').value, 10);
@@ -407,9 +404,9 @@ def generate_shop_cards(location_name, keyword, seed):
     for shop in ordered_shops:
         card = f"""
         <div class="shop-card-item">
-          <img src="{shop['img']}" alt="{location_name} {keyword} {shop['name']}">
+          <img src="{shop['img']}" alt="{shop['name']} 안내 이미지">
           <div class="shop-card-info">
-            <h3>{shop['name']} <span style="font-size:0.75rem; color:#f59e0b;">★ {shop['score']}</span></h3>
+            <h3>{shop['name']}</h3>
             <p>{shop['desc']}</p>
             <div class="shop-card-bottom">
               <span class="price">{shop['price']}</span>
@@ -422,26 +419,28 @@ def generate_shop_cards(location_name, keyword, seed):
     return "".join(cards)
 
 def generate_reviews_html(location_name, seed):
-    idx1 = seed % len(REVIEW_POOL)
-    idx2 = (seed + 2) % len(REVIEW_POOL)
-    r1 = REVIEW_POOL[idx1]
-    r2 = REVIEW_POOL[idx2]
-    return f"""
-    <div class="review-item">
-      <div class="review-top">
-        <strong>{r1[0]} 이용자 <small style="color:var(--accent-blue);">({location_name} · {r1[1]})</small></strong>
-        <span class="review-stars">★★★★★ 5.0</span>
-      </div>
-      <p>{r1[2]}</p>
-    </div>
-    <div class="review-item">
-      <div class="review-top">
-        <strong>{r2[0]} 이용자 <small style="color:var(--accent-blue);">({location_name} · {r2[1]})</small></strong>
-        <span class="review-stars">★★★★★ 5.0</span>
-      </div>
-      <p>{r2[2]}</p>
-    </div>
-    """
+    items = [
+        ("위치와 이동 시간", "상담 시 실제 위치와 도착 가능 시간을 먼저 확인하세요."),
+        ("코스와 총 요금", "코스 시간, 기준 요금 외 추가 비용이 있는지 확인하세요."),
+        ("예약 변경·취소", "예약 변경과 취소 가능 시간을 미리 확인하세요."),
+        ("컨디션 전달", "집중 관리가 필요한 부위와 피해야 할 부위를 상담 시 알려 주세요."),
+    ]
+    return "".join(f'<div class="review-item"><div class="review-top"><strong>{t}</strong></div><p>{d}</p></div>' for t, d in items)
+
+def generate_faq_html(location_name, level):
+    if level == "home":
+        qs = [("지역은 어떻게 찾나요?", "상단 검색창에 구나 동 이름을 입력하거나 서울·경기·인천 메뉴에서 지역을 선택하세요."),
+              ("요금은 확정 금액인가요?", "요금 계산기는 기준 금액 안내입니다. 실제 금액은 업체와 코스에 따라 상담 시 확인하세요.")]
+    elif level == "region":
+        qs = [(f"{location_name} 하위 지역은 어디인가요?", "이 페이지의 지역 태그에서 구·시 단위 페이지로 이동할 수 있습니다."),
+              ("업체 위치는 어디인가요?", "제휴 업체의 실제 위치와 예약 가능 시간은 상담 전화로 확인하세요.")]
+    elif level == "district":
+        qs = [(f"{location_name} 동별 페이지는 어떻게 보나요?", "이 페이지의 동 태그를 선택하면 동 단위 안내로 이동합니다."),
+              ("코스와 요금은 어떻게 비교하나요?", "상단 요금 계산기에서 기준 금액을 확인하고, 세부 조건은 업체 상담 시 확인하세요.")]
+    else:
+        qs = [(f"{location_name}에서 상담할 때 무엇을 확인해야 하나요?", "실제 위치, 도착 가능 시간, 코스 총 요금을 먼저 확인하세요."),
+              ("인근 동 정보도 볼 수 있나요?", "페이지 상단의 인근 동 링크에서 같은 구의 다른 동 안내로 이동할 수 있습니다.")]
+    return "".join(f'<details class="faq-item"{" open" if i==0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(qs))
 
 def build_json_ld(brand, page_title_h1, meta_description, canonical_url, location_title, breadcrumb_items):
     breadcrumb_list = [
@@ -471,14 +470,7 @@ def build_json_ld(brand, page_title_h1, meta_description, canonical_url, locatio
                 "description": meta_description,
                 "url": canonical_url,
                 "areaServed": location_title,
-                "priceRange": "60,000원 ~ 180,000원",
-                "aggregateRating": {
-                    "@type": "AggregateRating",
-                    "ratingValue": "4.9",
-                    "reviewCount": "540",
-                    "bestRating": "5",
-                    "worstRating": "1"
-                }
+                "priceRange": "60,000원 ~ 180,000원"
             }
         ]
     }
@@ -501,7 +493,7 @@ for reg_key, reg_val in REGION_DATA.items():
     reg_url = f"{BASE_URL}/region/{reg_key}/"
     urls.append(reg_url)
 
-    p_title = f"{reg_name} 지역 {kw} 플랫폼 ⌖ 안내 ⌖ {BRAND_NAME}"
+    p_title = f"{reg_name} 지역 {kw} | {BRAND_NAME}"
     m_desc = f"{reg_name} 지역 {kw} 정보를 제공하는 마사지 플랫폼 {BRAND_NAME}. 코스와 기준 요금을 한눈에 확인하세요."
     p_h1 = f"{reg_name} {kw} 플랫폼 안내"
 
@@ -510,6 +502,8 @@ for reg_key, reg_val in REGION_DATA.items():
 
     make_page(reg_dir, HTML_TEMPLATE.format(
         brand=BRAND_NAME,
+        robots_content="index,follow,max-image-preview:large",
+        faq_html=generate_faq_html(reg_name, "region"),
         map_query=urllib.parse.quote(reg_name),
         page_title=p_title,
         page_title_h1=p_h1,
@@ -538,7 +532,7 @@ for reg_key, reg_val in REGION_DATA.items():
         dist_url = f"{BASE_URL}/region/{reg_key}/{dist_key}/"
         urls.append(dist_url)
 
-        p_title = f"{full_dist} {d_kw} 플랫폼 ⌖ 안내 ⌖ {BRAND_NAME}"
+        p_title = f"{full_dist} {d_kw} | {BRAND_NAME}"
         m_desc = f"{full_dist} 지역 {d_kw} 플랫폼 {BRAND_NAME} 안내. 지역 특성과 코스 정보를 확인하세요."
         p_h1 = f"{full_dist} {d_kw} 안내"
 
@@ -547,6 +541,8 @@ for reg_key, reg_val in REGION_DATA.items():
 
         make_page(dist_dir, HTML_TEMPLATE.format(
             brand=BRAND_NAME,
+            robots_content="index,follow,max-image-preview:large",
+            faq_html=generate_faq_html(full_dist, "district"),
             map_query=urllib.parse.quote(full_dist),
             page_title=p_title,
             page_title_h1=p_h1,
@@ -574,7 +570,7 @@ for reg_key, reg_val in REGION_DATA.items():
             dong_url = f"{BASE_URL}/region/{reg_key}/{dist_key}/{urllib.parse.quote(dong)}/"
             urls.append(dong_url)
 
-            p_title = f"{full_dong} {dong_kw} 플랫폼 ⌖ 안내 ⌖ {BRAND_NAME}"
+            p_title = f"{full_dong} {dong_kw} | {BRAND_NAME}"
             m_desc = f"{full_dong} 지역 {dong_kw} 플랫폼 {BRAND_NAME} 안내. 코스 및 기준 요금 정보를 제공합니다."
             p_h1 = f"{full_dong} {dong_kw} 안내"
 
@@ -582,6 +578,8 @@ for reg_key, reg_val in REGION_DATA.items():
 
             make_page(dong_dir, HTML_TEMPLATE.format(
                 brand=BRAND_NAME,
+                robots_content="noindex,follow",
+                faq_html=generate_faq_html(full_dong, "dong"),
                 map_query=urllib.parse.quote(full_dong),
                 page_title=p_title,
                 page_title_h1=p_h1,
@@ -594,7 +592,7 @@ for reg_key, reg_val in REGION_DATA.items():
                 json_ld=build_json_ld(BRAND_NAME, p_h1, m_desc, dong_url, full_dong, bc_items),
                 location_title=full_dong,
                 breadcrumbs=f'<a href="/">홈</a> › <a href="/region/{reg_key}/">{reg_name}</a> › <a href="/region/{reg_key}/{dist_key}/">{dist_name}</a> › {dong}',
-                tag_section="",
+                tag_section=f'<div class="tags">' + "".join([f'<a class="tag" href="/region/{reg_key}/{dist_key}/{urllib.parse.quote(d)}/">{d}</a>' for d in dist_val["dongs"] if d != dong]) + "</div>",
                 shop_cards_html=generate_shop_cards(full_dong, dong_kw, dong_seed),
                 reviews_html=generate_reviews_html(full_dong, dong_seed)
             ))
@@ -607,12 +605,24 @@ root_tags = "".join([
     f'<a class="tag" href="/region/{r_key}/">{r_val["name"]}</a>'
     for r_key, r_val in REGION_DATA.items()
 ])
-root_title = f"{BRAND_NAME} ⌖ 지역별 {root_kw} 안내 플랫폼"
+root_title = f"{BRAND_NAME} | 서울·경기·인천 지역별 마사지 안내"
 root_desc = f"서울·경기·인천 지역 {root_kw} 및 테라피 코스와 기준 요금 정보를 안내하는 {BRAND_NAME}입니다."
 root_h1 = f"{BRAND_NAME} 지역별 안내 플랫폼"
 
+search_map = {}
+for _rk, _rv in REGION_DATA.items():
+    search_map[_rv["name"]] = f"/region/{_rk}/"
+    for _dk, _dv in _rv["districts"].items():
+        search_map[_dv["name"]] = f"/region/{_rk}/{_dk}/"
+        for _dong in _dv["dongs"]:
+            search_map.setdefault(_dong, f"/region/{_rk}/{_dk}/{urllib.parse.quote(_dong)}/")
+            search_map[f"{_dv['name']} {_dong}"] = f"/region/{_rk}/{_dk}/{urllib.parse.quote(_dong)}/"
+search_options = "".join(f'<option value="{k}"></option>' for k in search_map)
+search_html = f'''<form class="search-box" onsubmit="return goRegion()"><input id="regionSearch" list="regionList" placeholder="구·동 이름으로 지역 검색 (예: 강남구, 역삼1동)" autocomplete="off"><datalist id="regionList">{search_options}</datalist><button type="submit">검색</button></form><script>const REGION_MAP={json.dumps(search_map, ensure_ascii=False)};function goRegion(){{const v=document.getElementById("regionSearch").value.trim();const u=REGION_MAP[v]||Object.entries(REGION_MAP).find(([k])=>k.includes(v))?.[1];if(u){{location.href=u;}}else{{alert("지역을 찾지 못했습니다. 구나 동 이름을 확인해 주세요.");}}return false;}}</script>'''
 root_html = HTML_TEMPLATE.format(
     brand=BRAND_NAME,
+    robots_content="index,follow,max-image-preview:large",
+    faq_html=generate_faq_html("서울·경기·인천", "home"),
     map_query=urllib.parse.quote("서울특별시"),
     page_title=root_title,
     page_title_h1=root_h1,
@@ -625,7 +635,7 @@ root_html = HTML_TEMPLATE.format(
     json_ld=build_json_ld(BRAND_NAME, root_h1, root_desc, f"{BASE_URL}/", "서울·경기·인천", [("홈", f"{BASE_URL}/")]),
     location_title="서울·경기·인천",
     breadcrumbs="홈",
-    tag_section=f'<div class="tags">{root_tags}</div>',
+    tag_section=search_html + f'<div class="tags">{root_tags}</div>',
     shop_cards_html=generate_shop_cards("서울·경기·인천", root_kw, root_seed),
     reviews_html=generate_reviews_html("서울·경기·인천", root_seed)
 )
@@ -636,8 +646,10 @@ with open("index.html", "w", encoding="utf-8") as f:
 sitemap_xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for u in urls:
     depth = u.replace(BASE_URL, "").strip("/").count("/")
-    prio = "1.0" if u == f"{BASE_URL}/" else ("0.9" if depth <= 2 else "0.7")
-    sitemap_xml.append(f"  <url><loc>{u}</loc><priority>{prio}</priority></url>")
+    if depth >= 3:
+        continue
+    prio = "1.0" if u == f"{BASE_URL}/" else ("0.9" if depth <= 1 else "0.7")
+    sitemap_xml.append(f"  <url><loc>{u}</loc><lastmod>2026-12-15</lastmod><priority>{prio}</priority></url>")
 sitemap_xml.append('</urlset>')
 
 with open("sitemap.xml", "w", encoding="utf-8") as f:
@@ -645,5 +657,15 @@ with open("sitemap.xml", "w", encoding="utf-8") as f:
 
 with open("robots.txt", "w", encoding="utf-8") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n")
+
+simple_page = lambda title, body: f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | {BRAND_NAME}</title><style>body{{background:#0f1218;color:#f1f5f9;font-family:-apple-system,'Noto Sans KR',sans-serif;line-height:1.7;margin:0}}.wrap{{max-width:760px;margin:0 auto;padding:40px 16px}}a{{color:#38bdf8}}</style></head><body><div class="wrap"><h1>{title}</h1>{body}<p><a href="/">홈으로 돌아가기</a></p></div></body></html>"""
+with open("404.html", "w", encoding="utf-8") as f:
+    f.write(simple_page("페이지를 찾을 수 없습니다", "<p>요청하신 주소가 없거나 이동되었습니다.</p><p><a href='/region/seoul/'>서울</a> · <a href='/region/gyeonggi/'>경기</a> · <a href='/region/incheon/'>인천</a> 지역 안내에서 다시 찾아보세요.</p>"))
+os.makedirs("privacy", exist_ok=True)
+with open("privacy/index.html", "w", encoding="utf-8") as f:
+    f.write(simple_page("개인정보처리방침", "<p>건마천사는 사이트 운영에 필요한 범위에서만 정보를 처리합니다.</p><p>전화 상담 과정에서 전달된 정보는 상담 응대 목적 외로 사용하지 않습니다.</p><p>문의: happyloanstar@gmail.com</p>"))
+os.makedirs("terms", exist_ok=True)
+with open("terms/index.html", "w", encoding="utf-8") as f:
+    f.write(simple_page("이용약관", "<p>본 사이트는 지역별 마사지·테라피 업체 안내 정보를 제공합니다.</p><p>표시된 요금은 기준 금액이며, 실제 요금과 예약 가능 여부는 각 업체 상담 시 확인해야 합니다.</p><p>사이트 정보는 예고 없이 변경될 수 있습니다.</p>"))
 
 print(f"건마천사({BASE_URL}) 메인 index.html 포함 총 {len(urls)}개 페이지 및 sitemap.xml, robots.txt 생성 완료!")
