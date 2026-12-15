@@ -172,7 +172,9 @@ HTML_TEMPLATE = """<!doctype html>
   <meta property="og:title" content="{page_title}">
   <meta property="og:description" content="{meta_description}">
   <meta property="og:url" content="{canonical_url}">
-  <meta property="og:image" content="/images/gallery1.jpg">
+  <meta property="og:image" content="https://gunmachonsa.shop/images/gallery1.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="건마천사 지역 안내" href="/rss.xml">
 
   <script type="application/ld+json">
 {json_ld}
@@ -657,6 +659,15 @@ with open("sitemap.xml", "w", encoding="utf-8") as f:
 
 with open("robots.txt", "w", encoding="utf-8") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}/sitemap.xml\n")
+
+rss_items = []
+for u in urls:
+    depth = u.replace(BASE_URL, "").strip("/").count("/")
+    if depth >= 3:
+        continue
+    rss_items.append(f"    <item><title>{BRAND_NAME} 지역 안내</title><link>{u}</link><guid>{u}</guid><pubDate>Tue, 15 Dec 2026 00:00:00 +0900</pubDate></item>")
+with open("rss.xml", "w", encoding="utf-8") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>건마천사</title><link>https://gunmachonsa.shop/</link><description>서울·경기·인천 지역별 마사지 안내</description>\n' + "\n".join(rss_items) + "\n</channel></rss>\n")
 
 simple_page = lambda title, body: f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | {BRAND_NAME}</title><style>body{{background:#0f1218;color:#f1f5f9;font-family:-apple-system,'Noto Sans KR',sans-serif;line-height:1.7;margin:0}}.wrap{{max-width:760px;margin:0 auto;padding:40px 16px}}a{{color:#38bdf8}}</style></head><body><div class="wrap"><h1>{title}</h1>{body}<p><a href="/">홈으로 돌아가기</a></p></div></body></html>"""
 with open("404.html", "w", encoding="utf-8") as f:
